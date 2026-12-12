@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open [127.0.0.1:3000](http://127.0.0.1:3000). Local signup works with `@example.com` test addresses and displays the verification code in the dialog. A second participant needs a wishlist before a first draw can be revealed.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). The local preview displays the verification code in the signup dialog. Set `SANTA_COMPANY_DOMAIN` in `.env.local` to use your workplace domain. The default for a fresh local setup is `example.com`. A second participant needs a wishlist before a first draw can be revealed.
 
 Use **Organizer access** in the footer to sign in with `organizer@example.com` and `VaultDemo-Only-2026!` for the loopback preview. The organizer can populate a fresh roster through **Add participant**. To seed a fresh local database, put a JSON array of names or `{ "id", "name", "email" }` entries in `roster.local.json`. The local database lives under `.local/data` and preserves signups and draws across restarts.
 
