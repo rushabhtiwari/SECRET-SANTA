@@ -52,7 +52,7 @@ function VaultStage({ data, phase, busy, stopReady, motion, onDraw, join }) {
   const revealing = phase === "reveal";
   const stageClass = `vault-stage${role === "guest" ? " guest-stage" : ""}${spinning ? " is-spinning" : ""}${revealing ? " is-revealing" : ""}${match ? " is-matched" : ""}`;
   let status = "Sealed";
-  let headline = "The vault is sealed.";
+  let headline = "Who will you surprise?";
   let caption = "Join the exchange to unlock your draw.";
 
   if (match) {
@@ -81,13 +81,13 @@ function VaultStage({ data, phase, busy, stopReady, motion, onDraw, join }) {
 
   return <section className={stageClass} aria-label="Secret Santa draw room">
     <div className="stage-media" aria-hidden="true">
-      {motion && !match && <video src="/vault-loop.mp4" poster="/vault.webp" autoPlay muted loop playsInline disablePictureInPicture />}
+      {motion && (spinning || revealing) && <video src="/vault-loop.mp4" poster="/vault.webp" autoPlay muted loop playsInline disablePictureInPicture />}
     </div>
     <div className="stage-shade" aria-hidden="true" />
     <div className="stage-particles" aria-hidden="true">{stars.map((style, i) => <i key={i} style={style} />)}</div>
     <div className="stage-frame" aria-hidden="true"><i /><i /><i /><i /></div>
     <div className="stage-top">
-      <span className="stage-label"><Sparkle size={14} /> THE DRAW ROOM</span>
+      <span className="stage-label"><Sparkle size={14} /> SANTA’S WORKSHOP</span>
       <span className="stage-badge"><span /> {status}</span>
     </div>
     <div className="vault-orbits" aria-hidden="true"><i /><i /><i /><b /><b /><b /></div>
@@ -100,10 +100,10 @@ function VaultStage({ data, phase, busy, stopReady, motion, onDraw, join }) {
     </div>}
     <div className="stage-bottom">
       <div className="stage-copy" aria-live="polite"><h2>{headline}</h2><p>{caption}</p></div>
-      <div className="stage-actions">
+      {role === "participant" && wish && !match && <div className="stage-actions">
         <button type="button" className="button button-gold" disabled={!ready || Boolean(spin) || busy} onClick={() => onDraw("start")}><Play size={15} fill="currentColor" /> Start</button>
         <button type="button" className="button button-glass" disabled={!spinning || !ready || !stopReady || busy} onClick={() => onDraw("stop")}><Square size={13} fill="currentColor" /> Stop</button>
-      </div>
+      </div>}
       {role === "guest" && <button type="button" className="button button-gold stage-guest-join" onClick={join}>Join the exchange <ArrowRight size={16} /></button>}
     </div>
   </section>;
@@ -177,9 +177,12 @@ export default function Vault() {
     const current = revision.current;
     try {
       const next = await request("state");
-      if (current === revision.current && !running.current) setData(next);
+      if (current === revision.current && !running.current) {
+        setData(next);
+        if (showError) setError("");
+      }
     } catch (err) {
-      if (showError && current === revision.current) setError(err.message);
+      if (current === revision.current && showError) setError(err.message);
     }
   }, []);
 
@@ -219,7 +222,10 @@ export default function Vault() {
       if (duration) setPhase("reveal");
       const next = await request(action, fields);
       if (duration) await new Promise((resolve) => setTimeout(resolve, duration));
-      if (next.role) setData(next);
+      if (next.role) {
+        setData(next);
+        if (next.role === "guest") openDialog(null);
+      }
       return next;
     } finally {
       setPhase("");
@@ -236,14 +242,14 @@ export default function Vault() {
     <a className="skip-link" href="#main-content">Skip to content</a>
     <Header data={data} openDialog={openDialog} busy={busy} signOut={() => run("sign-out")} />
     <main className="shell" id="main-content">
-      {error && <p className="global-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss error">×</button></p>}
+      {error && <p className="global-error" role="alert">{error}<button type="button" onClick={() => { setError(""); refresh(true); }} aria-label="Retry">Retry</button></p>}
       {data.role === "admin" ? <Organizer data={data} busy={busy} perform={perform} /> : <>
         <section className="hero" aria-labelledby="page-heading">
           <span className="hero-flake hero-flake-left" aria-hidden="true"><Snowflake strokeWidth={.65} /></span>
           <span className="hero-flake hero-flake-right" aria-hidden="true"><Snowflake strokeWidth={.65} /></span>
-          <div className="hero-kicker eyebrow"><i /> <Sparkle size={13} fill="currentColor" /> THE OFFICE SECRET SANTA <i /></div>
-          <h1 id="page-heading">The Gift <em>Vault</em><span>.</span></h1>
-          <p>Seal a wishlist, spin the vault, and find out who you’ll surprise.</p>
+          <div className="hero-kicker eyebrow"><i /> <Sparkle size={13} fill="currentColor" /> THE OFFICE CHRISTMAS EXCHANGE <i /></div>
+          <h1 id="page-heading">Secret <em>Santa</em><span>.</span></h1>
+          <p>Make a Christmas wish, draw a name, and keep the surprise a secret.</p>
         </section>
         <div className="exchange-grid">
           <VaultStage data={data} phase={phase} busy={busy} stopReady={stopReady} motion={motion} onDraw={(action) => run(action, { spinId: data.spin?.id })} join={() => openDialog("signup")} />

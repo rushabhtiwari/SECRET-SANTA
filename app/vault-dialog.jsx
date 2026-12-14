@@ -60,6 +60,7 @@ export function VaultDialog({ mode, data, busy, dismiss, perform }) {
     {wishlist ? <p className="dialog-intro">{locked ? "Your wishlist has been shared with your Santa." : "Give your Santa one idea they can find for ₹500 or less."}</p> :
       <p className="dialog-intro">{admin ? "Manage participants and the draw from the organizer dashboard." :
         "Enter your full name and company email as listed by the organizer."}</p>}
+    {data.demo && !admin && !wishlist && <p className="dialog-intro">Local preview · Use firstname.lastname@{data.companyDomain} unless your organizer assigned another address.</p>}
     <form className="form-stack" onSubmit={submit}>
       {wishlist ? <>
         <Field label="Gift idea" name="item" placeholder="A pocket notebook, a desk plant…" maxLength={100} required readOnly={locked} defaultValue={wish?.item} autoFocus />
