@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDatabase } from "../../../../lib/db.mjs";
 import {
-  adminSignIn, ExchangeError, localPreview, readSession, reopenDraw, requestCode,
-  saveParticipant, saveWish, setDrawOpen, signOut, spin, state, verifyCode,
+  adminSignIn, ExchangeError, localPreview, participantSignIn, readSession, reopenDraw,
+  saveParticipant, saveWish, setDrawOpen, signOut, spin, state,
 } from "../../../../lib/exchange.mjs";
 
 export const dynamic = "force-dynamic";
@@ -62,9 +62,8 @@ export async function POST(request, { params }) {
     const oldToken = request.cookies.get(COOKIE)?.value;
     const baseCookie = { httpOnly: true, secure: expectedOrigin.startsWith("https:"), sameSite: "strict", path: "/" };
 
-    if (action === "request-code") return json(await requestCode(db, input, { demo, ip }));
-    if (action === "verify-code" || action === "admin-sign-in") {
-      const token = action === "verify-code" ? await verifyCode(db, input, { demo }) : await adminSignIn(db, input, { demo, ip });
+    if (action === "sign-in" || action === "admin-sign-in") {
+      const token = action === "sign-in" ? await participantSignIn(db, input, { demo, ip }) : await adminSignIn(db, input, { demo, ip });
       if (oldToken) await signOut(db, oldToken);
       const response = json(await state(db, await readSession(db, token), demo));
       response.cookies.set(COOKIE, token, { ...baseCookie, maxAge: cookieAge });
@@ -82,7 +81,7 @@ export async function POST(request, { params }) {
     if (session.is_admin) {
       if (action === "draw-status") await setDrawOpen(db, input.open);
       else if (action === "reopen") await reopenDraw(db, input);
-      else if (action === "save-participant") await saveParticipant(db, input);
+      else if (action === "save-participant") await saveParticipant(db, input, demo);
       else throw new ExchangeError("We could not find that organizer action.", 404);
     } else {
       if (action === "wishlist") await saveWish(db, session.participant_id, input);

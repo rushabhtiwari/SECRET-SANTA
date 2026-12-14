@@ -110,7 +110,7 @@ function VaultStage({ data, phase, busy, stopReady, motion, onDraw, join }) {
 }
 
 const stepDetails = [
-  [Ticket, "Join the exchange", "Use your company email."],
+  [Ticket, "Join the exchange", "Use your roster name and company email."],
   [Gift, "Seal your wishlist", "Add one gift idea up to ₹500."],
   [Sparkles, "Draw a name", "Spin, stop, and meet your recipient."],
 ];
@@ -259,6 +259,6 @@ export default function Vault() {
     <footer className="site-footer"><div className="footer-inner"><span><Snowflake size={14} /> Secret Santa · The Office Exchange</span>
       {data.role === "guest" && <button type="button" className="text-button" onClick={() => openDialog("admin")}>Organizer access <ArrowUpRight size={14} /></button>}
     </div></footer>
-    {dialog && <VaultDialog key={dialog} mode={dialog} data={data} busy={busy} dismiss={() => openDialog(null)} changeMode={openDialog} perform={perform} />}
+    {dialog && <VaultDialog key={dialog} mode={dialog} data={data} busy={busy} dismiss={() => openDialog(null)} perform={perform} />}
   </>;
 }

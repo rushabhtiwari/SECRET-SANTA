@@ -8,10 +8,10 @@ function RosterDialog({ selection, busy, dismiss, onSubmit }) {
   const [error, setError] = useState("");
   const reopening = selection.type === "reopen";
   const person = selection.person;
-  const title = reopening ? "Reopen this draw?" : person ? "Set company email" : "Add a participant";
+  const title = reopening ? "Reopen this draw?" : person ? "Manage company email" : "Add a participant";
   return <DialogFrame title={title} icon={reopening ? RotateCcw : person ? Mail : Users} eyebrow="ORGANIZER CONTROLS" dismiss={() => { if (!busy) dismiss(); }}>
     {reopening && <p className="dialog-intro">{person.name} will be able to spin again. {person.recipient ? `${person.recipient.name} will return to the draw pool.` : "Their active spin will be cleared."}</p>}
-    {person && !reopening && <p className="dialog-intro">{person.name} · {person.id}</p>}
+    {person && !reopening && <p className="dialog-intro">{person.name} · {person.id}. Leave the email blank to disable entry.</p>}
     <form className="form-stack" onSubmit={async (event) => {
       event.preventDefault();
       const input = Object.fromEntries(new FormData(event.currentTarget));
@@ -51,11 +51,11 @@ export function Organizer({ data, busy, perform }) {
 
   return <section className="organizer">
     <div className="admin-heading">
-      <div><span className="eyebrow"><Settings2 size={14} /> ORGANIZER DASHBOARD</span><h1>The control <em>room.</em></h1><p>Manage the roster, control the draw, and see every assignment.</p></div>
+      <div><span className="eyebrow"><Settings2 size={14} /> ORGANIZER DASHBOARD</span><h1>The control <em>room.</em></h1><p>Set company emails for roster access, control the draw, and see every assignment.</p></div>
       <button type="button" className="button button-primary" disabled={busy} onClick={() => action("draw-status", { open: !data.open }, data.open ? "Draw paused." : "Draw is open.").catch((err) => setError(err.message))}>{data.open ? <Pause size={16} /> : <Play size={16} />} {data.open ? "Pause draw" : "Open draw"}</button>
     </div>
     <div className="admin-counts">
-      {[[Users, "Roster", data.total], [Mail, "Verified", joined], [Gift, "Wishlists", wished], [Sparkle, "Draws complete", matched]].map(([Icon, label, count]) => <div key={label}><Icon size={19} /><span>{label}</span><strong>{count}</strong></div>)}
+      {[[Users, "Roster", data.total], [Mail, "Joined", joined], [Gift, "Wishlists", wished], [Sparkle, "Draws complete", matched]].map(([Icon, label, count]) => <div key={label}><Icon size={19} /><span>{label}</span><strong>{count}</strong></div>)}
     </div>
     {message && <p className="admin-message" role="status">{message}</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -72,14 +72,14 @@ export function Organizer({ data, busy, perform }) {
         <tbody>
           {results.map((person) => <tr key={person.id}>
             <td><strong>{person.name}</strong><small>{person.id}</small></td>
-            <td>{person.email || "—"}<small>{person.joined ? "Verified" : "Awaiting signup"}</small></td>
+            <td>{person.email || "—"}<small>{person.emailOnRoster ? (person.joined ? "Joined" : "Ready to enter") : "Needs roster email"}</small></td>
             <td>{person.wish ? <><strong>{person.wish.item}</strong><small>₹{(person.wish.paise / 100).toLocaleString("en-IN")}{person.wish.note ? ` · ${person.wish.note}` : ""}</small></> : "—"}</td>
             <td>{person.recipient ? <><strong>{person.recipient.name}</strong><small>{person.recipient.id}</small></> : person.spinning ? "Spinning" : "—"}</td>
             <td className="row-actions">
-              {(!person.joined || person.recipient || person.spinning) && <div>
-                {!person.joined && <button className="text-button" disabled={busy} onClick={() => setSelection({ type: "email", person })}><Mail size={14} /> {person.email ? "Edit email" : "Set email"}</button>}
+              <div>
+                <button className="text-button" disabled={busy} onClick={() => setSelection({ type: "email", person })}><Mail size={14} /> {person.emailOnRoster ? "Edit email" : "Set email"}</button>
                 {(person.recipient || person.spinning) && <button className="text-button" disabled={busy} onClick={() => setSelection({ type: "reopen", person })}><RotateCcw size={14} /> Reopen</button>}
-              </div>}
+              </div>
             </td>
           </tr>)}
           {!results.length && <tr><td colSpan="5">{query ? "No matching participants." : "Add participants to start setting up the exchange."}</td></tr>}

@@ -174,15 +174,7 @@ svg { flex-shrink: 0; }
 .field input, .field textarea { width: 100%; padding: 10px 11px; border: 1px solid #dcdacd; border-radius: 8px; background: #fdfaf2; color: var(--ink); font-size: 15px; }
 .field textarea { resize: vertical; }
 .field :read-only { color: #4e5d54; }
-.participant-id summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; width: fit-content; color: #315543; font-size: 12px; font-weight: 700; }
-.participant-id[open] .field { margin-top: 7px; }
-.participant-id[open] summary svg { rotate: 180deg; }
-.dialog-switch, .dialog-link { margin-top: 17px; color: var(--muted); font-size: 12px; }
-.dialog-switch button { margin-left: 3px; text-decoration: underline; text-underline-offset: 3px; }
 .form-error { color: #7a3824; background: #fbeae2; padding: 8px 10px; border: 1px solid #efd2c4; border-radius: 7px; font-size: 13px; }
-.preview-code { background: #edf3e8; color: var(--forest); border: 1px solid #cbdac9; padding: 8px 10px; border-radius: 7px; margin-bottom: 13px; font-size: 13px; }
-.preview-code strong { margin-left: 6px; letter-spacing: .06em; }
-
 .organizer { padding: 42px 0 65px; }
 .admin-heading { display: flex; justify-content: space-between; align-items: end; gap: 15px; }
 .admin-heading h1 { font: 400 clamp(61px, 8vw, 100px)/.93 var(--serif); letter-spacing: -.04em; margin: 8px 0; }
